@@ -25,8 +25,14 @@ Both engines support storing per-doc values (can be single or multiple) for fast
 ### Lucene
 Lucene supports a type of "slow" query based on DocValues. In a nutshell, the query examines the given DocValues field for all document and return the documents whose docvalues satisfies the constraint. e.g. query for `price=5.10` or `shoe-size=8`. These queries are "slow" compared to the more optimized index based on Points (mentioned later in the wiki).
 
+* 2phase iteration, so e.g. queries like "phrase query" +required +terms are optimized by first finding docs that have all four terms, THEN checking positions to see if "phrase" and "query" are adjacent
+* Dimensional points / geo-spatial search?
+
 ### Tantivy
-Tantivy can search for those type of values by treating them as term (if configured as indexed) so that we can use TermQuery. It can also support range query by consulting the term dictionary and postings. If the field has fast-field enabled, Tantiy can support range query similar to Lucene's "slow" queries.
+Tantivy can search for those type of values by treating them as term (if configured as indexed) so that we can use TermQuery. It can also support range query by consulting the term dictionary and postings. If the field has fast-field enabled, Tantivy can support range query similar to Lucene's "slow" queries.
+
+* Tantivy has [cool compression for its doc values](https://quickwit.io/blog/compressed-indexable-bitset)
+* Tantivy can also do [doc-values range queries, efficiently with SIMD sometimes](https://quickwit.io/blog/simd-range)
 
 
   
