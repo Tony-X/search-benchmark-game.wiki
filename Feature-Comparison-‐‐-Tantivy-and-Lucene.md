@@ -27,6 +27,8 @@ Lucene supports a type of "slow" query based on DocValues. In a nutshell, the qu
 
 * 2phase iteration, so e.g. queries like "phrase query" +required +terms are optimized by first finding docs that have all four terms, THEN checking positions to see if "phrase" and "query" are adjacent
 * Dimensional points / geo-spatial search?
+* `IndexOrDocValuesQuery`: if a given field is indexed both inverted and doc-values, this query (sort of a simplistic query optimizer) will pick whichever approach will be fastest per query and segment.  E.g. a very narrow time filter will use points to enumerate the small set of docs up-front, while a wide range time filter will use doc values to "post-filter" each hit.
+* Pluggable Codec API for "easy" experimentation of different index formats
 
 ### Tantivy
 Tantivy can search for those type of values by treating them as term (if configured as indexed) so that we can use TermQuery. It can also support range query by consulting the term dictionary and postings. If the field has fast-field enabled, Tantivy can support range query similar to Lucene's "slow" queries.
