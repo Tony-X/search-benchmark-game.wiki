@@ -23,18 +23,43 @@ Both engines support storing per-doc values (can be single or multiple) for fast
 * numeric values -- int, long, double
 
 ### Lucene
-Lucene supports a type of "slow" query based on DocValues. In a nutshell, the query examines the given DocValues field for all document and return the documents whose docvalues satisfies the constraint. e.g. query for `price=5.10` or `shoe-size=8`. These queries are "slow" compared to the more optimized index based on Points (mentioned later in the wiki).
+Lucene supports a type of "slow" query based on DocValues. In a nutshell, the query examines the given DocValues field for all document and return the documents whose docvalues satisfies the constraint. e.g. query for `price=5.10` or `shoe-size=8`. These queries are "slow" compared to the more optimized index based on Points (mentioned later).
 
-* 2phase iteration, so e.g. queries like "phrase query" +required +terms are optimized by first finding docs that have all four terms, THEN checking positions to see if "phrase" and "query" are adjacent
-* Dimensional points / geo-spatial search?
-* `IndexOrDocValuesQuery`: if a given field is indexed both inverted and doc-values, this query (sort of a simplistic query optimizer) will pick whichever approach will be fastest per query and segment.  E.g. a very narrow time filter will use points to enumerate the small set of docs up-front, while a wide range time filter will use doc values to "post-filter" each hit.
-* Pluggable Codec API for "easy" experimentation of different index formats
 
 ### Tantivy
 Tantivy can search for those type of values by treating them as term (if configured as indexed) so that we can use TermQuery. It can also support range query by consulting the term dictionary and postings. If the field has fast-field enabled, Tantivy can support range query similar to Lucene's "slow" queries.
 
+Lucene only allows accessing DocValues as a forward-only iterator but Tantivy allows random acess. 
 * Tantivy has [cool compression for its doc values](https://quickwit.io/blog/compressed-indexable-bitset)
 * Tantivy can also do [doc-values range queries, efficiently with SIMD sometimes](https://quickwit.io/blog/simd-range)
 
 
-  
+## Stored Values (row-oriented stroage)
+Both engine supports stored values for retriving document-associated data. This is different than the columnar storage mentioned above. Their representations are different since they optimize for different access patterns. e.g. stored values are ofen used to retrive interesting values to return per each hit. 
+
+Here is a visual aid to illustrate the data access pattern --
+* row-oriented:
+  * Index.getDoc(docid) -> Document
+  * document.get(field) -> data
+* column-oriented:
+  * Index.getDocValues(field) -> DocValues
+  * docValues(docid) -> data
+
+
+## Faceted search
+Both engines implement faceted search which can be used to support navigation experiences by computing faceted classifications of the matched documents. Users then can select to apply certain classifications as filters. 
+
+E.g. users starts to search for `running shoes`. The result containts classifications which may include result count per each brand.Then user applies a brand filter `brand: nike` to narrow down the results.
+
+### aggregations?
+
+## Points index (Lucene-specific)
+Lucene supports indexing Points. Point here means a position in a high-dimensional space. In 1D case, a point is simply a scalar value. The point index support efficient range/zone filters. 
+
+For example, geo-spatial search deals with constraints that specify a 2D box by latitude and longitude which can be efficiently searched by the point index.
+
+`IndexOrDocValuesQuery`: if a given field is indexed both inverted and doc-values, this query (sort of a simplistic query optimizer) will pick whichever approach will be fastest per query and segment.  E.g. a very narrow time filter will use points to enumerate the small set of docs up-front, while a wide range time filter will use doc values to "post-filter" each hit.
+
+## Extensibility 
+Lucene pluggable Codec API for "easy" experimentation of different index formats for specific workloads.
+
