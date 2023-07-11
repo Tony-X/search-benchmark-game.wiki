@@ -34,8 +34,8 @@ Lucene only allows accessing DocValues as a forward-only iterator but Tantivy al
 * Tantivy can also do [doc-values range queries, efficiently with SIMD sometimes](https://quickwit.io/blog/simd-range)
 
 
-## Stored Values (row-oriented stroage)
-Both engine supports stored values for retriving document-associated data. This is different than the columnar storage mentioned above. Their representations are different since they optimize for different access patterns. e.g. stored values are ofen used to retrive interesting values to return per each hit. 
+## Stored Values (row-oriented storage)
+Both engine supports stored values for retrieving document-associated data. This is different than the columnar storage mentioned above. Their representations are different since they optimize for different access patterns. e.g. stored values are often used to retrieve interesting values to return per each hit. 
 
 Here is a visual aid to illustrate the data access pattern --
 * row-oriented:
@@ -49,7 +49,7 @@ Here is a visual aid to illustrate the data access pattern --
 ## Faceted search
 Both engines implement faceted search which can be used to support navigation experiences by computing faceted classifications of the matched documents. Users then can select to apply certain classifications as filters. 
 
-E.g. users starts to search for `running shoes`. The result containts classifications which may include result count per each brand.Then user applies a brand filter `brand: nike` to narrow down the results.
+E.g. users starts to search for `running shoes`. The result contains classifications which may include result count per each brand. Then user applies a brand filter `brand: nike` to narrow down the results.
 
 ### aggregations?
 
@@ -63,3 +63,4 @@ For example, geo-spatial search deals with constraints that specify a 2D box by 
 ## Extensibility 
 Lucene pluggable Codec API for "easy" experimentation of different index formats for specific workloads.
 
+Tantivy has the [Warmer](https://docs.rs/tantivy/latest/tantivy/trait.Warmer.html) API which can associate data at per-segment level. The data can be anything. Unlike Lucene's pluggable Codec API, the data that are loaded by Warmers are not limited to postings, docvalues, etc. (see the overridable methods of [Codec](https://lucene.apache.org/core/9_7_0/core/org/apache/lucene/codecs/Codec.html) to learn about all customizable formats). 
