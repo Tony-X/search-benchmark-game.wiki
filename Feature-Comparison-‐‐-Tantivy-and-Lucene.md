@@ -51,7 +51,18 @@ Both engines implement faceted search which can be used to support navigation ex
 
 E.g. users starts to search for `running shoes`. The result contains classifications which may include result count per each brand. Then user applies a brand filter `brand: nike` to narrow down the results.
 
-### aggregations?
+Both Lucene and Tantivy have `FacetField` which supports hierarchical classification, e.g. `/books/computer_science/information_retrieval`. They also can facet on DocValues.
+
+### Aggregations
+Faceted search can be viewed as a form of aggregation (counting) over the facets (classifications). Both engines supports other forms of aggregations although they differ in what field can be aggregated on.
+
+* Lucene currently can only aggregate on FacetField but not DocValues fields.
+* Tantivy can aggregate on DocValues fields but not with FacetField. 
+
+see code examples:
+* Lucene -- [AssociationsFacetsExample](https://github.com/apache/lucene/blob/main/lucene/demo/src/java/org/apache/lucene/demo/facet/AssociationsFacetsExample.java)
+* Tantivy --  [examples/aggregation.rs](https://github.com/quickwit-oss/tantivy/blob/main/examples/aggregation.rs)
+
 
 ## Points index (Lucene-specific)
 Lucene supports indexing Points. Point here means a position in a high-dimensional space. In 1D case, a point is simply a scalar value. The point index support efficient range/zone filters. 
