@@ -76,4 +76,6 @@ For example, geo-spatial search deals with constraints that specify a 2D box by 
 ## Extensibility 
 Lucene pluggable Codec API for "easy" experimentation of different index formats for specific workloads.
 
-Tantivy has the [Warmer](https://docs.rs/tantivy/latest/tantivy/trait.Warmer.html) API which can associate data at per-segment level. The data can be anything. Unlike Lucene's pluggable Codec API, the data that are loaded by Warmers are not limited to postings, docvalues, etc. (see the overridable methods of [Codec](https://lucene.apache.org/core/9_7_0/core/org/apache/lucene/codecs/Codec.html) to learn about all customizable formats). 
+Tantivy has the [Warmer](https://docs.rs/tantivy/latest/tantivy/trait.Warmer.html) API which can associate data at per-segment level. The data can be anything. Unlike Lucene's pluggable Codec API, the data that are loaded by Warmers are not limited to postings, docvalues, etc. (see the overridable methods of [Codec](https://lucene.apache.org/core/9_7_0/core/org/apache/lucene/codecs/Codec.html) to learn about all customizable formats).  This is maybe analogous to Lucene's `CacheKey` `LeafReader` API?
+
+## HNSW / KNN Search? 
