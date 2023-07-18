@@ -16,6 +16,8 @@ Both engines support full text search and implement BM25 as the default relevanc
 * PrefixQuery (in Tantivy a similar construct called RegexQuery) -- e.g. `*ear` can match document `bear` and `pear`)
 * ...
 
+Lucene's terms index is partially in "RAM" (off-heap) in that the in-RAM FST cannot determine if a term exists or not -- a disk seek + scan is required.  But Tantivy's FST index is definitive (knows if a term exists or not), saving a seek in some cases.  Both engines must seek + scan to load all metadata for a term that does exist.
+
 
 ## DocValues (columnar storage)
 Both engines support storing per-doc values (can be single or multiple) for fast access. Lucene calls it DocValues and Tantivy names it Fast Field. Both engine supports storing 
