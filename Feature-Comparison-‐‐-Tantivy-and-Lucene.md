@@ -23,6 +23,7 @@ Lucene's terms index is partially in "RAM" (off-heap) in that the in-RAM FST can
 Both engines support storing per-doc values (can be single or multiple) for fast access. Lucene calls it DocValues and Tantivy names it Fast Field. Both engine supports storing 
 * raw bytes
 * numeric values -- int, long, double
+* Lucene's DocValues are forward-only iteration, while Tantivy's are true random access
 
 ### Lucene
 Lucene supports a type of "slow" query based on DocValues. In a nutshell, the query examines the given DocValues field for all document and return the documents whose docvalues satisfies the constraint. e.g. query for `price=5.10` or `shoe-size=8`. These queries are "slow" compared to the more optimized index based on Points (mentioned later).
