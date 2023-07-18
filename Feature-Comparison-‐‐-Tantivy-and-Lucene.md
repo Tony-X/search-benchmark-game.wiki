@@ -12,7 +12,7 @@ Both engines support full text search and implement BM25 as the default relevanc
 * TermQuery (search by single term)
 * BooleanQuery (boolean combination of terms)
 * PhraseQuery (searching terms with adjacency requirement)
-* FuzzyQuery (allowing edit distance - e.g. query `aple tree`  and match document `apple tree`)
+* FuzzyQuery (allowing edit distance - e.g. query `apple tree`  and match document `apple tree`)
 * PrefixQuery (in Tantivy a similar query called `RegexQuery`, which matches Lucenes' `RegexpQuery` but with slightly different syntax) -- e.g. `*ear` can match document `bear` and `pear` -- a "suffix query" or "leading wildcard query")
 * ...
 
