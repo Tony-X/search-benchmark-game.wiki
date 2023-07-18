@@ -71,7 +71,7 @@ Lucene supports indexing Points. Point here means a position in a high-dimension
 
 For example, geo-spatial search deals with constraints that specify a 2D box by latitude and longitude which can be efficiently searched by the point index.
 
-`IndexOrDocValuesQuery`: if a given field is indexed both inverted and doc-values, this query (sort of a simplistic query optimizer) will pick whichever approach will be fastest per query and segment.  E.g. a very narrow time filter will use points to enumerate the small set of docs up-front, while a wide range time filter will use doc values to "post-filter" each hit.
+`IndexOrDocValuesQuery`: if a given field is indexed both inverted (postings or points) and doc-values, this query (sort of a simplistic query optimizer) will pick whichever approach will be fastest per query and segment.  E.g. a very narrow time filter will use points to enumerate the small set of docs up-front, while a wide range time filter will use doc values to "post-filter" each hit.
 
 ## Extensibility 
 Lucene pluggable Codec API for "easy" experimentation of different index formats for specific workloads.
