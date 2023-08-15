@@ -1,8 +1,8 @@
 # Overview 
 
-Inverted index contains term dictionary and postings. Each term maps to a posting list. The posting list encodes IDs of the documents which contain the associated term. Searching starts with term dictionary lookup to obtain posting list, followed by decoding the posting list to extract document occurrence inforamtion. 
+Inverted index contains term dictionary and postings. Each term maps to a posting list. The posting list encodes IDs of the documents which contain the associated term. Searching starts with term dictionary lookup to obtain posting list, followed by decoding the posting list to extract document occurrence information. 
 
-Posting minimaly needs to contains matching docids and the per-doc frequency (for scoring). Addtionally, there could be per-occurrence information in the posting.
+Posting minimally needs to contains matching docids and the per-doc frequency (for scoring). Additionally, there could be per-occurrence information in the posting.
 
 Ranking functions often require access to the length of each document, also named norms, so the inverted index needs to store them on per-document basis. 
 
@@ -23,7 +23,7 @@ Ranking functions often require access to the length of each document, also name
     * positions
 
 
-This document focuses on the common things among the two engines and discuss the simlilarity and differences of their implementations. 
+This document focuses on the common things among the two engines and discuss the similarity and difference of their implementations. 
 
 For simplicity, the document assumes there is only one field in the index. 
 
@@ -40,9 +40,9 @@ For simplicity, the document assumes there is only one field in the index.
 * offset and payloads (.pay)
 * field norms (.nvd .nvm)
 
-**We will focus on docids and frequcies.**
+**We will focus on docids and frequencies.**
 
-Tantivy was inspired by Lucene. In both of the engines, for a given term, its postings are encoded in consecutive blocks. Each blocks holds upto 128 docids. A full block that contains 128 docids is encoded in a more compact format than a partial block. As a visual aid, a term that has 517 docs in its posting lists is encoded as the following. 
+Tantivy was inspired by Lucene. In both of the engines, for a given term, its postings are encoded in consecutive blocks. Each blocks holds up to 128 docids. A full block that contains 128 docids is encoded in a more compact format than a partial block. As a visual aid, a term that has 517 docs in its posting lists is encoded as the following. 
 
 ```
 ┌────────────────┬────────────────┬────────────────┬────────────────┬─────────────────────────┐
@@ -68,16 +68,16 @@ With that as the representation of the postings of one term. The full file conta
 ### Encoding full block (128 docs)
 General idea: when building the postings we know the full list of the docids and their frequencies. Moreover, we can sort by the docids so they can be delta-encoded. Delta-encoding refers to storing the delta to the previous value instead of the value as-is. 
 
-For frequencies and the delta-encoded docids, bit-packing is applied. Specifically, bitpacking looks at the max value from the 128 values and determin the bit-width of the max value. e.g if the largest value within the block is 43 (0b101011, 6-bit), each value will be encoded with 6 bit.
+For frequencies and the delta-encoded docids, bit-packing is applied. Specifically, bit-packing looks at the max value from the 128 values and determines the bit-width of the max value. E.g. if the largest value within the block is 43 (0b101011, 6-bit), each value will be encoded with 6 bit.
 
-That's the basic story for both engines. Lucene specifically tries to better compress the values during the bit-packing process by addtion support for exceptionally large values (up to 8 per block). The hope is to achieve overall less bits used by choosing smaller bit-width for the rest of the values while spending one extra byte per exception value.
+That's the basic story for both engines. Lucene specifically tries to better compress the values during the bit-packing process with additional support for exceptionally large values (up to 8 per block). The hope is to achieve overall less bits used by choosing smaller bit-width for the rest of the values while spending one extra byte per exception value.
 
 ### Encoding partial block
-In partial blocks, docids are still delata encoded. The final compression is done by writing VInt (variable-length integer) instead of bit-packing.  
+In partial blocks, docids are still delta-encoded. The final compression is done by writing VInt (variable-length integer) instead of bit-packing.  
 
 
 # Termdict Encoding
-To search for a term, we need to locate its postings. Term dictionary fulfills that role of `term -> postings` lookup. Lucene and Tantivy have quite sustantial differences in the term dictionary implementation. 
+To search for a term, we need to locate its postings. Term dictionary fulfills that role of `term -> postings` lookup. Lucene and Tantivy have quite substantial differences in the term dictionary implementation. 
 
 Conceptually the input to the process of building term dictionary looks like the following, 
 
@@ -88,16 +88,16 @@ Conceptually the input to the process of building term dictionary looks like the
 (term3, postings-metadata3)
 ...
 ```
-where postings metadata contains the postings start offsets in the big postings file for this term along with other statictis like total number of docs and total frequencies. 
+where postings metadata contains the postings start offsets in the big postings file for this term along with other statistics like total number of docs and total frequencies. 
 
 ## Lucene's termdict
-Lucene uses FST (Finite Stae Transducer) to encode terms. FST acts like a fast map from `byte[] -> byte[]`. There are multiple term dictionary implementations in Lucene.
+Lucene uses FST (Finite State Transducer) to encode terms. FST acts like a fast map from `byte[] -> byte[]`. There are multiple term dictionary implementations in Lucene.
 
 ### FSTPostingsFormat
 This directly encodes all (term, postings-metadata) with the FST. At search time, FST is required to be loaded in to the memory. 
 
 ### BlockTree terms dictionary
-This is the default implemention used by Lucene (as of now, speaking for 9.x versions). It contains two components. First it uses FST to sotre valid term prefixes thus reducing oeverall entries in the FST. For each valid prefix, write the (suffix, postings-metadata) entries in blocks. 
+This is the default strategy used by Lucene (as of now, speaking for 9.x versions). It contains two components. First it uses FST to store valid term prefixes thus reducing oeverall entries in the FST. For each valid prefix, write the (suffix, postings-metadata) entries in blocks. 
 
 
 ```
@@ -188,7 +188,7 @@ Tantivy's term dictionary has two components. An FST that encodes `term -> term_
 ```
 
 
-The metata record contains all information needed to decode the corresponding block. 
+The metadata record contains all information needed to decode the corresponding block. 
 
 ```rust
 struct TermInfoBlockMeta {
@@ -210,7 +210,6 @@ pub struct TermInfo {
 ```
 * offset: the start offest of the data block in the block section
 * ref_term_info: the reference `TermInfo` on top of which the delta is applied
-* *_nbits: the bit-width used to bit-unpack freq and postings/position offests in the data block.
+* *_nbits: the bit-width used to bit-unpack freq and postings/position offsets in the data block.
 
-
-
+At search time, both FST and the `TermInfoStore` are loaded in to memory. To search for a term, it first consults the FST to get back the term ordinal if it exists. Note that here the FST contains all the terms so the lookup process can tell if a term does not exist. The term ordinal is used to determine which metadata record and that terms relative offset within the data block by simply modulo the block size. Then it decodes the metadata record which helps to locate the data block and decode the `TermInfo` (postings metadata) 
