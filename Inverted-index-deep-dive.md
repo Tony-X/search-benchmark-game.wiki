@@ -97,7 +97,7 @@ Lucene uses FST (Finite State Transducer) to encode terms. FST acts like a fast 
 This directly encodes all (term, postings-metadata) with the FST. At search time, FST is required to be loaded in to the memory. 
 
 ### BlockTree terms dictionary
-This is the default strategy used by Lucene (as of now, speaking for 9.x versions). It contains two components. First it uses FST to store valid term prefixes thus reducing oeverall entries in the FST. For each valid prefix, write the (suffix, postings-metadata) entries in blocks. 
+This is Lucene's default strategy (as of now, speaking for 9.x versions). It contains two components. First it uses FST to store valid term prefixes thus reducing overall entries in the FST. For each valid prefix, write the (suffix, postings-metadata) entries in on-disk blocks. 
 
 
 ```
@@ -133,7 +133,7 @@ Here is the logical view.
  └────┘        └────┘        └─────┘
 ```
 
-And the blocks logically contain
+And the blocks logically contain (though they are suffix encoded):
 ```
         Block 1
  ┌──────────────────────────┐
