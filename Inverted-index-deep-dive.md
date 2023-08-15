@@ -97,7 +97,7 @@ Lucene uses FST (Finite State Transducer) to encode terms. FST acts like a fast 
 This directly encodes all (term, postings-metadata) with the FST. At search time, FST is required to be loaded in to the memory. 
 
 ### BlockTree terms dictionary
-This is Lucene's default strategy (as of now, speaking for 9.x versions). It contains two components. First it uses FST to store valid term prefixes thus reducing overall entries in the FST. For each valid prefix, write the (suffix, postings-metadata) entries in on-disk blocks. 
+This is Lucene's default strategy (as of now, speaking for 9.x versions). It contains two components. First it uses FST to store valid term prefixes thus reducing overall entries in the FST. For each valid prefix, write the (suffix, postings-metadata) entries in on-disk blocks.  Blocks vary in length (number of terms) depending on the natural distribution of terms.
 
 
 ```
@@ -163,11 +163,11 @@ And the blocks logically contain (though they are suffix encoded):
 **Note:**  the encodings of the blocks have tons of details. You can learn more at [Lucene90BlockTreeTermsWriter](https://lucene.apache.org/core/9_7_0/core/org/apache/lucene/codecs/lucene90/blocktree/Lucene90BlockTreeTermsWriter.html)
 
 
-This greatly reduces the memory footprint of the FST as well as the size of the resulting FST. At the serach time, the prefix dictionary needs to be loaded into memory and the blocks can remain on disk. However, because the FST doesn't encode all terms so it can't tell if a term exist or not without going through the full FST + linear scan of the blocks.
+This greatly reduces the memory footprint of the FST as well as the size of the resulting FST. At the search time, the prefix dictionary needs to be loaded into memory and the blocks can remain on disk. However, because the FST doesn't encode all terms so it can't tell if a term exist or not without going through the full FST + linear scan of the blocks.
 
 ## tantivy TermDictionary
 
-Tantivy's term dictionary has two components. An FST that encodes `term -> term_ordinal (u64)` where term ordinal is the index of the term in the sorted order. The `TermInfoStore` maps the ordinal to the postings metadata. Conceptually, `TermInfoStore` is just a big vector of postings metadata ordered by the term ordinal. Internally, it applied additionally compression but still offers randome access. 
+Tantivy's term dictionary has two components. An FST that encodes `term -> term_ordinal (u64)` where term ordinal is the index of the term in the sorted order. The `TermInfoStore` maps the ordinal to the postings metadata. Conceptually, `TermInfoStore` is just a big vector of postings metadata ordered by the term ordinal. Internally, it applies additional compression but still offers random access. 
 
 ### TermInfoStore encodings
 
@@ -208,8 +208,8 @@ pub struct TermInfo {
     pub positions_range: Range<usize>,
 }
 ```
-* offset: the start offest of the data block in the block section
+* offset: the start offset of the data block in the block section
 * ref_term_info: the reference `TermInfo` on top of which the delta is applied
 * *_nbits: the bit-width used to bit-unpack freq and postings/position offsets in the data block.
 
-At search time, both FST and the `TermInfoStore` are loaded in to memory. To search for a term, it first consults the FST to get back the term ordinal if it exists. Note that here the FST contains all the terms so the lookup process can tell if a term does not exist. The term ordinal is used to determine which metadata record and that terms relative offset within the data block by simply modulo the block size. Then it decodes the metadata record which helps to locate the data block and decode the `TermInfo` (postings metadata) 
+At search time, both FST and the `TermInfoStore` are loaded into memory. To search for a term, it first consults the FST to get back the term ordinal if it exists. Note that here the FST contains all the terms so the lookup process can tell if a term does not exist. The term ordinal is used to determine which metadata record and that terms relative offset within the data block by simply modulo the (fixed) block size. Then it decodes the metadata record which helps to locate the data block and decode the `TermInfo` (postings metadata).
