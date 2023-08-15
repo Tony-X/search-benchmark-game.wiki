@@ -133,7 +133,7 @@ Here is the logical view.
  └────┘        └────┘        └─────┘
 ```
 
-And the blocks logically contain (though they are suffix encoded):
+And the blocks logically contain (though they are suffix delta encoded):
 ```
         Block 1
  ┌──────────────────────────┐
