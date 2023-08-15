@@ -72,6 +72,30 @@ For frequencies and the delta-encoded docids, bit-packing is applied. Specifical
 
 That's the basic story for both engines. Lucene specifically tries to better compress the values during the bit-packing process with additional support for exceptionally large values (up to 8 per block). The hope is to achieve overall less bits used by choosing smaller bit-width for the rest of the values while spending one extra byte per exception value.
 
+### Encoding full block example
+The following goes through a basic example of how block encoding would work with a list of documents and frequencies. Say we have the following documents and frequencies:
+```
+Docs: [3, 5, 28, 19]
+Freqs: [2, 7, 3, 4]
+```
+The first step would be to sort the documents and frequencies, so now we have:
+```
+Docs: [3, 5, 19, 28]
+Freqs: [2, 7, 4, 3]
+```
+Now we can delta encode the documents:
+```
+Delta encoded docs: [3, 2, 14, 9]
+Freqs: [2, 7, 3, 4]
+```
+Now we can finally do the block encoding. The largest delta encoded document value is 14, which is represented with with 4 bits (`1110`) and the largest frequency value is 7 which can be represented using only 3 bits (`111`). This leads to the final block encoded values:
+
+```
+Delta encoded docs: [0011, 0010, 1110, 1001]
+Freqs: [010, 111, 011, 100]
+```
+One thing to note here is that this example also shows how delta encoding doc values can save space as well. Without delta encoding, we would have needed to represent the docs with 5 bits, as 28 is represented by `11100`. This means that delta encoding saved us 4 bits in this case.
+
 ### Encoding partial block
 In partial blocks, docids are still delta-encoded. The final compression is done by writing VInt (variable-length integer) instead of bit-packing.  
 
