@@ -94,7 +94,7 @@ Now we can finally do the block encoding. The largest delta encoded document val
 Delta encoded docs: [0011, 0010, 1110, 1001]
 Freqs: [010, 111, 011, 100]
 ```
-One thing to note here is that this example also shows how delta encoding doc values can save space as well. Without delta encoding, we would have needed to represent the docs with 5 bits, as 28 is represented by `11100`. This means that delta encoding saved us 4 bits in this case.
+One thing to note here is that this example also shows how delta encoding docids can save space as well. Without delta encoding, we would have needed to represent the docs with 5 bits, as 28 is represented by `11100`. This means that delta encoding saved us 1 bit per doc in this case.
 
 ### Encoding partial block
 In partial blocks, docids are still delta-encoded. The final compression is done by writing VInt (variable-length integer) instead of bit-packing.  
